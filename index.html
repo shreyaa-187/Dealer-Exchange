@@ -1,0 +1,83 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dealer Stock Exchange</title>
+<style>
+:root{--ink:#101c3d;--bg:#eef1f8;--hot:#ff5a36}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif}
+header{background:radial-gradient(circle at 85% 0,#3b4fd8,#101c3d 65%);color:#fff;padding:24px 16px}.wrap{max-width:900px;margin:auto}h1{margin:0;font-size:clamp(26px,6vw,42px);letter-spacing:-.02em}
+main{padding:16px}button,input,select{font:inherit;min-height:44px;border-radius:10px;border:1px solid #bcc4da;padding:0 12px;background:#fff;color:var(--ink)}
+button{cursor:pointer;font-weight:700}.go{background:var(--hot);border-color:var(--hot);color:#101c3d}.on{background:var(--ink);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.card{background:#fff;border-radius:16px;padding:16px;margin-top:12px;box-shadow:0 6px 20px #101c3d14}
+.between{justify-content:space-between}.big{font-size:28px;font-weight:800}.sw{display:inline-block;width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #8891a8;vertical-align:middle;margin-right:8px}
+small{display:block;opacity:.75}#toast{position:fixed;bottom:16px;left:16px;right:16px;max-width:500px;margin:auto;background:var(--ink);color:#fff;padding:14px;border-radius:12px}#toast:empty{display:none}
+</style></head><body>
+<header><div class="wrap"><h1>Dealer Stock Exchange</h1><div id="sub">Share free stock. Lift what you need.</div></div></header>
+<main class="wrap">
+<form id="login" class="card row"><input id="code" placeholder="Dealer code" autocomplete="username" required><input id="pin" type="password" inputmode="numeric" placeholder="PIN" autocomplete="current-password" required><button class="go">Log in</button></form>
+<div id="app" hidden>
+<nav id="nav" class="row"></nav>
+<section id="post" class="card row" hidden><select id="model" aria-label="Model"></select><select id="variant" aria-label="Variant"></select><select id="colour" aria-label="Colour"></select><input id="qty" type="number" min="1" max="999" value="1" aria-label="Quantity" style="width:90px"><button id="send" class="go">Post stock</button><small>Posting the same variant and colour again replaces its quantity.</small></section>
+<section id="filters" class="row card"><select id="fm" aria-label="Filter by model"></select><input id="search" placeholder="Search variant or colour" aria-label="Search"><button id="bycol">Show colours and dealers</button></section>
+<div id="list"></div></div></main><div id="toast" role="status"></div>
+<script src="data.js"></script>
+<script>
+const API='https://script.google.com/macros/s/AKfycbwaQ7hbrQX73nLuweFYmNeflj4Y4OXEzAp7ykhAfnRKNc1RMeNpNOx4DW2htYVOt9Bt/exec';
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const MODELS=['ALTO K10','S-PRESSO','CELERIO','WAGON R','SWIFT','DZIRE','BREZZA','VICTORIS','ERTIGA','EECO','SUPER CARRY','TOUR H1','TOUR H3','TOUR S','TOUR M','TOUR V'];
+const model=v=>MODELS.find(m=>VARIANTS[v][0].startsWith(m));
+const HEX={WHITE:'#fff',YELLOW:'#f5c800',RED:'#c4121f',ORANGE:'#ef6c1a',SILVER:'#c5c9cf',GREY:'#666b73',BROWN:'#6b4330',BLUE:'#1f4fa8',GOLD:'#b59a5b',BEIGE:'#d8c7a3',GREEN:'#2f5d50',BLACK:'#14161c',KHAKI:'#8a8560'};
+const hex=n=>HEX[Object.keys(HEX).find(k=>n.includes(k))]||'#999';
+const sw=c=>{const p=COLOURS[c].split(' + ');return `<span class="sw" style="background:linear-gradient(135deg,${hex(p[0])} 50%,${hex(p[1]||p[0])} 50%)"></span>`};
+const car=(v,c)=>`${sw(c)}<b>${esc(VARIANTS[v][0])}</b><small>${esc(COLOURS[c])} (${c}) · ${v}</small>`;
+const opts=a=>a.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('');
+let auth=JSON.parse(sessionStorage.getItem('auth')||'null'), S, tab='stock', colours=false, seen, busy=false;
+function toast(t){$('toast').textContent=t;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').textContent='',6000)}
+async function call(body={},quiet){
+  if(busy){if(!quiet)toast('Please wait a moment and tap again.');return false}
+  busy=true;
+  try{
+    const r=await (await fetch(API,{method:'POST',body:JSON.stringify({...auth,...body})})).json();
+    if(r.error)throw Error(r.error);
+    S=r;sessionStorage.setItem('auth',JSON.stringify(auth));alerts();render();return true;
+  }catch(e){toast(e.message==='Failed to fetch'?'No connection. Check your internet.':e.message);return false}
+  finally{busy=false}
+}
+function alerts(){
+  const now=new Set(S.requests.filter(r=>r.to.code===S.me.code?r.status==='Pending':r.status!=='Pending').map(r=>r.id+r.status));
+  if(seen&&[...now].some(k=>!seen.has(k))){toast('🔔 You have a new update. Check Interest received or My requests.');if(window.Notification&&Notification.permission==='granted')try{new Notification('Stock Exchange: new update')}catch(e){}}
+  seen=now;
+}
+function render(){
+  $('login').hidden=true;$('app').hidden=false;
+  const days=Math.max(0,Math.ceil((new Date('2027-01-01T00:00:00+05:30')-Date.now())/864e5));
+  $('sub').textContent=`${S.me.name} (${S.me.code}) · ${S.closed?'Exchange closed':days+' days left'}`;
+  const inbox=S.requests.filter(r=>r.to.code===S.me.code), out=S.requests.filter(r=>r.from.code===S.me.code);
+  $('nav').innerHTML=[['stock','Available stock'],['mine','My stock'],['in',`Interest received (${inbox.filter(r=>r.status==='Pending').length})`],['out','My requests']].map(([k,t])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${t}</button>`).join('');
+  $('post').hidden=tab!=='mine';$('filters').hidden=tab!=='stock';
+  let h='';
+  if(tab==='stock'){
+    const q=$('search').value.toLowerCase(), list=S.listings.filter(l=>l.qty>0&&l.dealer.code!==S.me.code&&(!$('fm').value||model(l.variant)===$('fm').value)&&(VARIANTS[l.variant][0]+' '+COLOURS[l.colour]+' '+l.colour+' '+l.variant).toLowerCase().includes(q));
+    if(colours)h=list.map(l=>`<div class="card row between"><div>${car(l.variant,l.colour)}<small>${esc(l.dealer.name)}</small></div><span class="big">${l.qty}</span><button class="go" data-act="request" data-id="${l.id}" data-max="${l.qty}">I’m interested</button></div>`).join('');
+    else{const g={};list.forEach(l=>g[l.variant]=(g[l.variant]||0)+l.qty);h=Object.entries(g).map(([v,n])=>`<div class="card row between"><div><b>${esc(VARIANTS[v][0])}</b><small>${v}</small></div><span class="big">${n} free</span><button data-see="${v}">See colours</button></div>`).join('')}
+  }else if(tab==='mine')h=S.listings.filter(l=>l.dealer.code===S.me.code&&l.qty>0).map(l=>`<div class="card row between"><div>${car(l.variant,l.colour)}</div><span class="big">${l.qty}</span><button data-act="post" data-v="${l.variant}" data-c="${l.colour}">Remove</button></div>`).join('');
+  else h=(tab==='in'?inbox:out).slice().reverse().map(r=>{const o=tab==='in'?r.from:r.to;return `<div class="card row between"><div>${car(r.variant,r.colour)}<small>${esc(o.name)} ${o.mobile?`· <a href="tel:${esc(o.mobile)}">${esc(o.mobile)}</a>`:''}</small><small>${new Date(r.time).toLocaleString('en-IN')}</small></div><span class="big">${r.qty}</span>${r.status!=='Pending'?`<b>${r.status}</b>`:tab==='in'?`<div class="row"><button class="go" data-act="allot" data-id="${r.id}">Allot</button><button data-act="decline" data-id="${r.id}">Decline</button></div>`:`<button data-act="withdraw" data-id="${r.id}">Withdraw</button>`}</div>`}).join('');
+  $('list').innerHTML=h||'<div class="card">Nothing here yet.</div>';
+}
+function fillVariants(){$('variant').innerHTML=opts(Object.keys(VARIANTS).filter(v=>model(v)===$('model').value).map(v=>[v,VARIANTS[v][0]]));fillColours()}
+function fillColours(){$('colour').innerHTML=opts(VARIANTS[$('variant').value][1].map(c=>[c,COLOURS[c]+' ('+c+')']))}
+$('model').innerHTML=opts(MODELS.map(m=>[m,m]));$('fm').innerHTML=opts([['','All models'],...MODELS.map(m=>[m,m])]);fillVariants();
+$('model').onchange=fillVariants;$('variant').onchange=fillColours;$('fm').onchange=()=>render();$('search').oninput=()=>render();
+$('bycol').onclick=()=>{colours=!colours;$('bycol').textContent=colours?'Hide colours':'Show colours and dealers';render()};
+$('login').onsubmit=e=>{e.preventDefault();auth={code:$('code').value.trim().toUpperCase(),pin:$('pin').value.trim()};if(window.Notification)Notification.requestPermission();call()};
+$('send').onclick=async()=>{const n=Number($('qty').value);if(n<1)return toast('Enter at least 1.');if(await call({action:'post',variant:$('variant').value,colour:$('colour').value,qty:n}))toast('Stock posted.')};
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.tab){tab=d.tab;render()}
+  if(d.see){colours=true;$('bycol').textContent='Hide colours';$('search').value=d.see;render()}
+  if(!d.act)return;
+  let body={action:d.act,id:d.id};
+  if(d.act==='request'){const n=prompt('How many units? Available: '+d.max,'1');if(!n)return;body.qty=Number(n)}
+  else if(!confirm('Please confirm: '+b.textContent))return;
+  if(d.act==='post')body={action:'post',variant:d.v,colour:d.c,qty:0};
+  if(await call(body))toast('Done.');
+});
+if(auth)call();
+setInterval(()=>{if(S&&!document.hidden)call({},true)},30000);
+</script></body></html>
