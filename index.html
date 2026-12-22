@@ -33,7 +33,7 @@ dialog{border:0;border-radius:20px;padding:24px;width:min(340px,92vw)}dialog::ba
 .orb{position:absolute;width:340px;height:340px;border-radius:50%;background:radial-gradient(#3b78ff88,transparent 70%);top:-80px;left:-80px;animation:float 9s ease-in-out infinite;pointer-events:none}.orb.o2{top:auto;left:auto;right:-90px;bottom:60px;animation-delay:-4s}
 @keyframes shine{to{background-position:-250% 0}}@keyframes draw{from{stroke-dashoffset:1900}to{stroke-dashoffset:0}}@keyframes fade{from{opacity:0}}@keyframes glow{50%{box-shadow:0 0 18px #5aa2ff88}}@keyframes float{50%{transform:translate(50px,40px)}}
 
-#chart{bottom:120px;height:40%;opacity:.7}.cd{transform-box:fill-box;transform-origin:bottom;animation:rise .9s both}.convoy{position:absolute;left:0;bottom:30px;display:flex;gap:26px;margin:0;z-index:1;animation:convoy 24s linear infinite;pointer-events:none}
+#chart{bottom:120px;height:40%;opacity:.5}.cd{transform-box:fill-box;transform-origin:bottom;animation:rise .9s both}.convoy{position:absolute;left:0;bottom:30px;display:flex;gap:26px;margin:0;z-index:1;animation:convoy 24s linear infinite;pointer-events:none}
 .car{margin:0;width:108px;text-align:center;font-size:11px;color:#8fc2ff}.car figcaption{color:#cfe0ff;opacity:.9;margin-bottom:2px}.car svg{width:108px;height:43px;filter:drop-shadow(0 4px 6px #0008)}
 #login form,#login>div:first-child{position:relative;z-index:2}
 @keyframes rise{from{transform:scaleY(0)}}@keyframes convoy{from{transform:translateX(-100%)}to{transform:translateX(100vw)}}
@@ -41,12 +41,24 @@ dialog{border:0;border-radius:20px;padding:24px;width:min(340px,92vw)}dialog::ba
 .traffic{position:absolute;left:0;right:0;bottom:28px;height:60px;z-index:1;pointer-events:none}.cw{position:absolute;left:0;bottom:0;width:104px;animation:fly 16s linear infinite}
 .cu{display:block;width:104px;height:52px;animation:hop .45s ease-in-out infinite alternate;filter:drop-shadow(0 5px 5px #0007)}.wh{transform-box:fill-box;transform-origin:center;animation:spin .5s linear infinite}
 @keyframes fly{from{transform:translateX(-130px)}to{transform:translateX(100vw)}}@keyframes hop{to{transform:translateY(-2px)}}@keyframes spin{to{transform:rotate(360deg)}}
+
+#login{background:url(login-art.svg) center/cover no-repeat,radial-gradient(circle at 80% 0,#2f6bff,transparent 55%),linear-gradient(160deg,#071d5c,#020a24)}
+header.night{background:linear-gradient(90deg,#020a24d9,#020a2400 65%),url(app-banner.svg) right center/cover no-repeat,radial-gradient(circle at 80% 0,#2f6bff,transparent 55%),linear-gradient(160deg,#071d5c,#020a24)}
+.cdrow{margin-top:14px}.cdt{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.cdl{font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:13px;color:#8fc2ff;margin-right:6px}
+.cdt b{min-width:64px;text-align:center;padding:8px 10px;border-radius:14px;background:#ffffff1c;border:1px solid #8fc2ff66;backdrop-filter:blur(6px)}.cdt i{display:block;font-style:normal;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}.cdt small{font-size:11px;letter-spacing:.1em;text-transform:uppercase;opacity:.8}
+@media(max-width:600px){header.night{background:linear-gradient(180deg,#020a24e6 45%,#020a2400),url(app-banner.svg) right center/cover no-repeat,linear-gradient(160deg,#071d5c,#020a24)}}
 @media(prefers-reduced-motion:reduce){.traffic{display:flex;gap:20px}.cw{position:static}}
+
+#login{background:url(login-art.svg) center/cover no-repeat,radial-gradient(circle at 80% 0,#2f6bff,transparent 55%),linear-gradient(160deg,#071d5c,#020a24)}
+header.night{background:linear-gradient(90deg,#020a24d9,#020a2400 65%),url(app-banner.svg) right center/cover no-repeat,radial-gradient(circle at 80% 0,#2f6bff,transparent 55%),linear-gradient(160deg,#071d5c,#020a24)}
+.cdrow{margin-top:14px}.cdt{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.cdl{font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:13px;color:#8fc2ff;margin-right:6px}
+.cdt b{min-width:64px;text-align:center;padding:8px 10px;border-radius:14px;background:#ffffff1c;border:1px solid #8fc2ff66;backdrop-filter:blur(6px)}.cdt i{display:block;font-style:normal;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}.cdt small{font-size:11px;letter-spacing:.1em;text-transform:uppercase;opacity:.8}
+@media(max-width:600px){header.night{background:linear-gradient(180deg,#020a24e6 45%,#020a2400),url(app-banner.svg) right center/cover no-repeat,linear-gradient(160deg,#071d5c,#020a24)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style></head><body>
 <div id="bar" hidden></div>
 <section id="login" class="night"><div><img class="logo big" src="logo.png" alt="Maruti Suzuki Arena" onerror="lg(this)"><p class="c4">Central 4 Arena</p><div class="live">● LIVE · STOCK MOVING FAST ▼</div><h1>Dealer Stock Exchange</h1><p>Free stock. Live. Dealer to dealer.</p></div>
 <form id="lf"><input id="code" placeholder="Dealer code" aria-label="Dealer code" required><input id="pin" type="password" inputmode="numeric" placeholder="PIN" aria-label="PIN" required><button class="go">Log in</button></form><svg id="chart" viewBox="0 0 800 300" preserveAspectRatio="none" aria-hidden="true"></svg><div class="traffic" id="traffic" aria-hidden="true"></div><i class="orb"></i><i class="orb o2"></i><div class="road"></div></section>
-<div id="app" hidden><header class="night" style="padding-bottom:44px"><div class="wrap row between"><img class="logo" src="logo.png" alt="Maruti Suzuki Arena" onerror="lg(this)"><div><h2 style="margin:0">Central 4 Arena</h2><small id="sub"></small></div><button id="out">Log out</button></div><div class="tape" aria-hidden="true"><span id="tape"></span></div></header>
+<div id="app" hidden><header class="night" style="padding-bottom:44px"><div class="wrap row between"><img class="logo" src="logo.png" alt="Maruti Suzuki Arena" onerror="lg(this)"><div><h2 style="margin:0">Central 4 Arena</h2><small id="sub"></small></div><button id="out">Log out</button></div><div class="wrap cdrow"><div class="cdt" id="cdt" role="timer" aria-label="Time left in the exchange"><span class="cdl">Exchange closes in</span><b><i id="cd-d">0</i><small>days</small></b><b><i id="cd-h">00</i><small>hrs</small></b><b><i id="cd-m">00</i><small>min</small></b><b><i id="cd-s">00</i><small>sec</small></b></div></div><div class="tape" aria-hidden="true"><span id="tape"></span></div></header>
 <main class="wrap"><nav id="nav" class="row"></nav>
 <form id="post" class="card row" hidden>
 <label>Model<select id="model" required></select></label><label>Variant<select id="variant" required></select></label><label>Colour<select id="colour" required></select></label><label>Quantity<input id="qty" type="number" min="1" max="999" placeholder="Enter quantity" required></label>
@@ -74,6 +86,10 @@ document.getElementById('chart').innerHTML=s})();
 const W=x=>`<g class="wh"><circle cx="${x}" cy="48" r="9" fill="#10162e"/><circle cx="${x}" cy="48" r="4" fill="#dfe8ff"/><path d="M${x-8} 48H${x+8}M${x} 40V56" stroke="#8d9bc4" stroke-width="2"/></g>`;
 const C=[['hatch','#ff6b6b'],['sedan','#ffffff'],['suv','#4d8dff'],['mpv','#cdd6ea'],['suv','#ff9a4d'],['hatch','#ffd84d'],['hatch','#a9b4cf'],['hatch','#66d9e8']];
 document.getElementById('traffic').innerHTML=C.map(([t,c],i)=>`<div class="cw" style="animation-delay:${-(C.length-1-i)*2}s"><svg class="cu" viewBox="0 0 120 60"><rect x="6" y="26" width="108" height="22" rx="11" fill="${c}"/><path d="${T[t][0]}" fill="${c}"/><path d="${T[t][1]}" fill="#dff0ff"/><rect x="4" y="33" width="5" height="7" rx="2" fill="#ff4d4d"/><circle cx="103" cy="34" r="6" fill="#fff"/><circle cx="105" cy="34" r="3" fill="#10162e"/><circle cx="106" cy="33" r="1" fill="#fff"/><path d="M97 42Q103 46 109 42" stroke="#10162e" stroke-width="2" fill="none" stroke-linecap="round"/>${W(30)}${W(90)}</svg></div>`).join('')})();
+const END=new Date('2027-01-01T00:00:00+05:30');
+function tick(){let s=Math.max(0,Math.floor((END-Date.now())/1e3));const p=n=>String(n).padStart(2,'0');
+$('cd-d').textContent=Math.floor(s/86400);$('cd-h').textContent=p(Math.floor(s%86400/3600));$('cd-m').textContent=p(Math.floor(s%3600/60));$('cd-s').textContent=p(s%60)}
+tick();setInterval(tick,1000);
 let auth=JSON.parse(sessionStorage.getItem('auth')||'null'), S, tab='stock', colours=false, seen, last='', ver=0, writing=false;
 function toast(t){$('toast').textContent=t;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').textContent='',5000)}
 async function call(body={},quiet){
@@ -96,7 +112,7 @@ function alerts(){
 function render(){
   $('login').hidden=true;$('app').hidden=false;
   const days=Math.max(0,Math.ceil((new Date('2027-01-01T00:00:00+05:30')-Date.now())/864e5));
-  $('sub').textContent=`${S.me.name} (${S.me.code}) · ${S.closed?'Exchange closed':days+' days left'}`;
+  $('sub').textContent=`${S.me.name} (${S.me.code}) · ${S.closed?'Exchange closed':'Open till 31 December'}`;
   const g={};S.listings.forEach(l=>{if(l.qty>0)g[model(l.variant)]=(g[model(l.variant)]||0)+l.qty});
   const t=Object.entries(g).map(([m,n])=>`▲ ${m} · ${n} free`).join('      ')||'No free stock posted yet. Be the first to post.';$('tape').textContent=t+'      '+t;
   const inbox=S.requests.filter(r=>r.to.code===S.me.code), out=S.requests.filter(r=>r.from.code===S.me.code);
