@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Regional Office Dashboard</title><link rel="icon" href="logo.png">
+<style>
+:root{--ink:#0c1433;--blue:#1450d6}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#eef1fa;color:var(--ink);font:15px system-ui,sans-serif}
+.night{background:radial-gradient(circle at 80% 0,#2f6bff,transparent 55%),linear-gradient(160deg,#071d5c,#020a24);color:#fff}
+button,input,select{font:inherit;min-height:42px;border-radius:10px;border:1px solid #c3cae3;padding:0 12px;background:#fff;color:var(--ink)}button{cursor:pointer;font-weight:600}.go{background:var(--blue);border-color:var(--blue);color:#fff}.on{background:var(--ink);color:#fff}
+#lg{min-height:100vh;display:grid;place-content:center;gap:14px;text-align:center;padding:20px}#lg form{display:grid;gap:10px;background:#fff;padding:20px;border-radius:18px;width:min(340px,100%)}
+.wrap{max-width:1100px;margin:auto;padding:0 14px}header .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px}img.logo{height:44px;background:#fff;padding:6px 10px;border-radius:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}.k{background:#fff;border-radius:14px;padding:14px;box-shadow:0 4px 14px #0c143314}.k b{display:block;font-size:28px;color:var(--blue)}.k small{opacity:.7}
+.card{background:#fff;border-radius:14px;padding:14px;margin:12px 0;box-shadow:0 4px 14px #0c143314}.sc{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:620px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #e3e7f3}th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;opacity:.7}
+.bar{height:12px;border-radius:6px;background:linear-gradient(90deg,#1450d6,#5aa2ff)}.tag{padding:2px 8px;border-radius:99px;background:#fde2e2;font-size:12px}#t{margin:10px 0;color:#c33}
+</style></head><body>
+<section id="lg" class="night"><div><img class="logo" src="logo.png" alt="" onerror="this.hidden=true"><h1 style="margin:8px 0 0">Regional Office Dashboard</h1><p>Central 4 Arena · Dealer Stock Exchange</p></div>
+<form id="f"><input id="c" placeholder="Regional code" required><input id="p" type="password" inputmode="numeric" placeholder="PIN" required><button class="go">Log in</button><div id="t"></div></form></section>
+<div id="ap" hidden><header class="night"><div class="wrap"><div><b style="font-size:20px">Regional Office Dashboard</b><div id="who" style="opacity:.8"></div></div><div class="row"><span id="at" style="opacity:.8"></span><button id="rf">Refresh</button><button id="lo">Log out</button></div></div></header>
+<main class="wrap"><div id="kp" class="kp"></div><nav class="row" id="nv"></nav><div id="vw"></div></main></div>
+<script src="data.js"></script><script>
+const API='https://script.google.com/macros/s/AKfycbyUB2RbEO7nQ0fHAB5MjW8VpHh6REpqUgS85_DqInfrJmqChTYFTYZejp_azgYG0c43Pg/exec',$=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const MODELS=['ALTO K10','S-PRESSO','CELERIO','WAGON R','SWIFT','DZIRE','BREZZA','VICTORIS','ERTIGA','EECO','SUPER CARRY','TOUR H1','TOUR H3','TOUR S','TOUR M','TOUR V'];
+const model=v=>MODELS.find(m=>VARIANTS[v][0].startsWith(m))||'OTHER',vn=v=>VARIANTS[v]?VARIANTS[v][0]:v,cn=c=>COLOURS[c]||c;
+const fmt=t=>t?new Date(t).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'-';
+let auth=JSON.parse(sessionStorage.getItem('ra')||'null'),D,tab='ov',q='',mf='';
+async function load(quiet){
+  try{const r=await(await fetch(API,{method:'POST',body:JSON.stringify(auth)})).json();if(r.error)throw Error(r.error);D=r;sessionStorage.setItem('ra',JSON.stringify(auth));$('at').textContent='Updated '+new Date().toLocaleTimeString('en-IN');show()}
+  catch(e){if(!quiet){$('t').textContent=e instanceof TypeError||e instanceof SyntaxError?'Cannot reach the server.':e.message;if(!D)sessionStorage.clear()}}
+}
+function calc(){
+  const L=D.listings.map(l=>({...l,qty:+l.qty})),by={};L.forEach(l=>by[l.id]=l);const dn={};D.dealers.forEach(d=>dn[d.code]=d.name);
+  const R=D.requests.filter(r=>by[r.listing]).map(r=>{const l=by[r.listing];return{...r,qty:+r.qty,variant:l.variant,colour:l.colour,giver:l.dealer,taker:r.from}});
+  return{L,R,dn,A:R.filter(r=>r.status==='Allotted'),P:R.filter(r=>r.status==='Pending'),F:L.filter(l=>l.qty>0)};
+}
+const sum=a=>a.reduce((s,x)=>s+x.qty,0);
+function tbl(h,rows){return `<div class="card sc"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${h.length}">Nothing to show yet.</td></tr>`}</tbody></table></div>`}
+function show(){
+  $('lg').hidden=true;$('ap').hidden=false;$('who').textContent=D.user;
+  const{L,R,dn,A,P,F}=calc(),posted=new Set(L.map(l=>l.dealer)),act=new Set(F.map(l=>l.dealer));
+  $('kp').innerHTML=[[sum(F),'Free units now',F.length+' stock lines'],[act.size+' / '+D.dealers.length,'Dealers with free stock',(D.dealers.length-posted.size)+' never posted'],[A.length,'Successful transfers',sum(A)+' units moved'],[P.length,'Requests pending',sum(P)+' units wanted']].map(([a,b,c])=>`<div class="k"><b>${a}</b>${b}<small> · ${c}</small></div>`).join('');
+  $('nv').innerHTML=[['ov','Model-wise'],['st','Variant-wise'],['tx','Transactions'],['dl','Dealers']].map(([k,t])=>`<button data-t="${k}" class="${tab===k?'on':''}">${t}</button>`).join('')+'<button id="ex">Download CSV</button>';
+  let h='';const ql=q.toLowerCase();
+  if(tab==='ov'){
+    const m={};MODELS.forEach(x=>m[x]={f:0,p:0,a:0});F.forEach(l=>m[model(l.variant)].f+=l.qty);P.forEach(r=>m[model(r.variant)].p+=r.qty);A.forEach(r=>m[model(r.variant)].a+=r.qty);
+    const mx=Math.max(1,...Object.values(m).map(x=>x.f));
+    h=tbl(['Model','Free units','','Pending interest','Units transferred'],MODELS.filter(x=>m[x].f+m[x].p+m[x].a).sort((a,b)=>m[b].f-m[a].f).map(x=>[esc(x),'<b>'+m[x].f+'</b>',`<div class="bar" style="width:${m[x].f/mx*160}px"></div>`,m[x].p,m[x].a]));
+  }else if(tab==='st'){
+    const v={};const g=k=>v[k]=v[k]||{f:0,d:new Set,c:{},p:0,a:0};F.forEach(l=>{const o=g(l.variant);o.f+=l.qty;o.d.add(l.dealer);o.c[l.colour]=(o.c[l.colour]||0)+l.qty});P.forEach(r=>g(r.variant).p+=r.qty);A.forEach(r=>g(r.variant).a+=r.qty);
+    h=`<div class="row"><select id="mf"><option value="">All models</option>${MODELS.map(x=>`<option ${mf===x?'selected':''}>${x}</option>`).join('')}</select><input id="q" value="${esc(q)}" placeholder="Search variant"></div>`+tbl(['Variant','Free','Dealers','Colours (units)','Pending interest','Transferred'],Object.entries(v).filter(([k])=>(!mf||model(k)===mf)&&(vn(k)+k).toLowerCase().includes(ql)).sort((a,b)=>b[1].f-a[1].f).map(([k,o])=>[`<b>${esc(vn(k))}</b><br><small>${esc(k)}</small>`,o.f,o.d.size,Object.entries(o.c).map(([c,n])=>esc(cn(c))+' '+n).join(', ')||'-',o.p>o.f?`<span class="tag">${o.p} (demand above stock)</span>`:o.p,o.a]));
+  }else if(tab==='tx'){
+    h=`<div class="row"><input id="q" value="${esc(q)}" placeholder="Search dealer or variant"></div>`+tbl(['Requested on','Given by','Received by','Variant','Colour','Qty'],A.slice().reverse().filter(r=>[dn[r.giver],dn[r.taker],vn(r.variant),r.variant].join(' ').toLowerCase().includes(ql)).map(r=>[fmt(r.time),esc(dn[r.giver]||r.giver),esc(dn[r.taker]||r.taker),esc(vn(r.variant)),esc(cn(r.colour)),r.qty]))+'<small>Date shown is when the request was raised.</small>';
+  }else{
+    const rows=D.dealers.map(d=>{const mine=L.filter(l=>l.dealer===d.code),last=[...mine.map(l=>l.updated),...R.filter(r=>r.taker===d.code||r.giver===d.code).map(r=>r.time)].sort().pop();
+      return{n:d.name,f:sum(mine.filter(l=>l.qty>0)),ln:mine.filter(l=>l.qty>0).length,g:sum(A.filter(r=>r.giver===d.code)),t:sum(A.filter(r=>r.taker===d.code)),p:P.filter(r=>r.giver===d.code).length,last}});
+    h=tbl(['Dealer','Free units','Stock lines','Units given','Units received','Requests awaiting reply','Last activity'],rows.sort((a,b)=>b.f-a.f||b.g-a.g).map(r=>[esc(r.n),'<b>'+r.f+'</b>',r.ln,r.g,r.t,r.p?`<span class="tag">${r.p}</span>`:0,r.last?fmt(r.last):'<span class="tag">No activity</span>']));
+  }
+  $('vw').innerHTML=h;
+}
+$('f').onsubmit=e=>{e.preventDefault();$('t').textContent='';auth={code:$('c').value.trim().toUpperCase(),pin:$('p').value.trim()};load()};
+$('lo').onclick=()=>{sessionStorage.clear();location.reload()};$('rf').onclick=()=>load();
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t){tab=b.dataset.t;q='';show()}
+  if(b.id==='ex'){const t=document.querySelector('#vw table');const s=[...t.rows].map(r=>[...r.cells].map(c=>'"'+c.innerText.replace(/\s+/g,' ').replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+s],{type:'text/csv'}));a.download='stock-exchange-'+tab+'.csv';a.click()}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;show();$('q').focus();$('q').setSelectionRange(q.length,q.length)}});
+document.addEventListener('change',e=>{if(e.target.id==='mf'){mf=e.target.value;show()}});
+if(auth)load();setInterval(()=>{if(D&&!document.hidden)load(true)},60000);
+</script></body></html>
